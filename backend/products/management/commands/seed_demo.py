@@ -1,309 +1,305 @@
 from decimal import Decimal
-from pathlib import Path
-import shutil
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from products.models import Category, Product, ProductVariant, Review
+from cart.models import Cart, CartItem
+from contact.models import ContactMessage
+from orders.models import DiscountCode, Order, OrderItem, PaymentRecord
+from products.models import Product, Review
+from quiz.models import QuizResult
+from quiz.services import build_recommendations
 from users.models import Address
+
+User = get_user_model()
 
 
 class Command(BaseCommand):
-    help = 'Seed demo skincare products, categories, reviews, and a demo customer.'
+    help = "Seed demo data for the storefront, quiz, orders, and admin dashboard."
 
     def handle(self, *args, **options):
-        media_products = Path(settings.MEDIA_ROOT) / 'products'
-        media_products.mkdir(parents=True, exist_ok=True)
+        call_command("import_nea_catalog")
 
-        image_sources = {
-            'nea-radiance-serum.jpeg': Path(r'C:\Users\hp\Downloads\WhatsApp Image 2026-04-22 at 1.20.55 PM.jpeg'),
-            'nea-hydrating-toner.jpeg': Path(r'C:\Users\hp\Downloads\WhatsApp Image 2026-04-22 at 1.20.56 PM.jpeg'),
-            'nea-routine-kit.jpeg': Path(r'C:\Users\hp\Downloads\WhatsApp Image 2026-04-22 at 1.20.55 PM (1).jpeg'),
-        }
+        demo_admin = self._create_demo_admin()
+        demo_customer = self._create_demo_customer()
+        demo_staff = self._create_demo_staff()
 
-        for filename, source in image_sources.items():
-            if source.exists():
-                shutil.copyfile(source, media_products / filename)
+        customer_address = self._create_address(
+            user=demo_customer,
+            full_name="Demo Customer",
+            phone="+96170000000",
+            address_line1="Hamra Main Street",
+            address_line2="Building 12, Floor 4",
+            city="Beirut",
+            state="",
+            postal_code="1103",
+            country="Lebanon",
+            is_default=True,
+        )
+        self._create_address(
+            user=demo_staff,
+            full_name="Support Staff",
+            phone="+96171000000",
+            address_line1="Saida Sea Road",
+            address_line2="Office 3",
+            city="Saida",
+            state="",
+            postal_code="1600",
+            country="Lebanon",
+            is_default=True,
+        )
 
-        categories = {
-            'cleansers': Category.objects.update_or_create(
-                slug='cleansers',
-                defaults={
-                    'name': 'Cleansers',
-                    'description': 'Gentle daily cleansers that remove buildup without stripping the skin barrier.',
-                },
-            )[0],
-            'toners': Category.objects.update_or_create(
-                slug='toners',
-                defaults={
-                    'name': 'Toners',
-                    'description': 'Balancing hydration layers that prepare skin for serum and moisturizer.',
-                },
-            )[0],
-            'serums': Category.objects.update_or_create(
-                slug='serums',
-                defaults={
-                    'name': 'Serums',
-                    'description': 'Targeted formulas for glow, dark spots, dehydration, pores, and blemishes.',
-                },
-            )[0],
-            'moisturizers': Category.objects.update_or_create(
-                slug='moisturizers',
-                defaults={
-                    'name': 'Moisturizers',
-                    'description': 'Barrier-supporting creams and gels for soft, comfortable skin.',
-                },
-            )[0],
-            'sunscreens': Category.objects.update_or_create(
-                slug='sunscreens',
-                defaults={
-                    'name': 'Sunscreens',
-                    'description': 'Daily SPF protection with elegant textures for every morning routine.',
-                },
-            )[0],
-            'sets': Category.objects.update_or_create(
-                slug='sets',
-                defaults={
-                    'name': 'Sets',
-                    'description': 'Curated skincare kits for easy routines and gifting.',
-                },
-            )[0],
-        }
+        self._create_discount_codes()
+        self._create_reviews(demo_customer)
+        self._create_quiz_results(demo_customer)
+        self._create_contact_messages()
+        self._create_demo_orders(demo_customer, customer_address)
+        self._create_demo_cart(demo_customer)
 
-        products = [
-            {
-                'slug': 'nea-radiance-serum',
-                'name': 'Nea Radiance Serum',
-                'description': (
-                    'A lightweight glow serum designed to brighten dull-looking skin, smooth texture, and support a more even tone. '
-                    'The silky water-gel finish layers well under moisturizer and sunscreen, making it ideal for morning routines.'
-                ),
-                'price': Decimal('34.00'),
-                'stock': 28,
-                'image': 'products/nea-radiance-serum.jpeg',
-                'category': categories['serums'],
-                'suitable_skin_types': ['normal', 'dry', 'combination', 'oily'],
-                'target_concerns': ['dullness', 'dark_spots', 'dehydration'],
-                'is_for_sensitive_skin': True,
-                'product_type': 'serum',
-                'step_order': 2,
-                'variant': ('30 ml', 'NEA-SER-RAD-30'),
+        self.stdout.write(self.style.SUCCESS("Seeded demo storefront data."))
+        self.stdout.write("Admin login: demo_admin / AdminPass123!")
+        self.stdout.write("Staff login: support_staff / StaffPass123!")
+        self.stdout.write("Customer login: demo_customer / DemoPass123!")
+
+    def _create_demo_admin(self):
+        admin, _ = User.objects.update_or_create(
+            username="demo_admin",
+            defaults={
+                "email": "admin@nea-demo.com",
+                "first_name": "Nea",
+                "last_name": "Admin",
+                "is_staff": True,
+                "is_superuser": True,
+                "is_active": True,
             },
-            {
-                'slug': 'nea-hydrating-toner',
-                'name': 'Nea Hydrating Toner',
-                'description': (
-                    'A calming hydration toner that helps balance the skin after cleansing. '
-                    'It leaves skin fresh, soft, and ready for treatment steps without a sticky finish.'
-                ),
-                'price': Decimal('24.00'),
-                'stock': 35,
-                'image': 'products/nea-hydrating-toner.jpeg',
-                'category': categories['toners'],
-                'suitable_skin_types': ['normal', 'dry', 'combination', 'oily'],
-                'target_concerns': ['dehydration', 'redness', 'dullness'],
-                'is_for_sensitive_skin': True,
-                'product_type': 'toner',
-                'step_order': 2,
-                'variant': ('150 ml', 'NEA-TON-HYD-150'),
+        )
+        admin.set_password("AdminPass123!")
+        admin.save()
+        return admin
+
+    def _create_demo_staff(self):
+        staff, _ = User.objects.update_or_create(
+            username="support_staff",
+            defaults={
+                "email": "staff@nea-demo.com",
+                "first_name": "Support",
+                "last_name": "Staff",
+                "is_staff": True,
+                "is_superuser": False,
+                "is_active": True,
             },
-            {
-                'slug': 'nea-natural-skin-care-set',
-                'name': 'Nea Natural Skin Care Set',
-                'description': (
-                    'A simple starter kit for building a balanced skincare ritual. '
-                    'Includes daily essentials selected for clean, vegan, cruelty-free care and a soft barrier-friendly routine.'
-                ),
-                'price': Decimal('72.00'),
-                'stock': 14,
-                'image': 'products/nea-routine-kit.jpeg',
-                'category': categories['sets'],
-                'suitable_skin_types': ['normal', 'dry', 'combination', 'oily'],
-                'target_concerns': ['dehydration', 'dullness', 'redness'],
-                'is_for_sensitive_skin': True,
-                'product_type': 'other',
-                'step_order': 6,
-                'variant': ('3 piece set', 'NEA-SET-NAT-3'),
+        )
+        staff.set_password("StaffPass123!")
+        staff.save()
+        return staff
+
+    def _create_demo_customer(self):
+        customer, _ = User.objects.update_or_create(
+            username="demo_customer",
+            defaults={
+                "email": "demo@example.com",
+                "first_name": "Demo",
+                "last_name": "Customer",
+                "is_staff": False,
+                "is_superuser": False,
+                "is_active": True,
             },
-            {
-                'slug': 'nea-gentle-cream-cleanser',
-                'name': 'Nea Gentle Cream Cleanser',
-                'description': (
-                    'A non-stripping cream cleanser for morning and evening use. '
-                    'It removes daily buildup while keeping the skin barrier comfortable and calm.'
-                ),
-                'price': Decimal('22.00'),
-                'stock': 42,
-                'image': 'products/nea-hydrating-toner.jpeg',
-                'category': categories['cleansers'],
-                'suitable_skin_types': ['dry', 'normal', 'combination'],
-                'target_concerns': ['dehydration', 'redness', 'sensitivity'],
-                'is_for_sensitive_skin': True,
-                'product_type': 'cleanser',
-                'step_order': 1,
-                'variant': ('120 ml', 'NEA-CLE-CRE-120'),
-            },
-            {
-                'slug': 'nea-clarifying-gel-cleanser',
-                'name': 'Nea Clarifying Gel Cleanser',
-                'description': (
-                    'A fresh gel cleanser for oily and combination skin. '
-                    'It helps reduce excess shine and keeps pores feeling clean without a tight finish.'
-                ),
-                'price': Decimal('21.00'),
-                'stock': 38,
-                'image': 'products/nea-hydrating-toner.jpeg',
-                'category': categories['cleansers'],
-                'suitable_skin_types': ['oily', 'combination'],
-                'target_concerns': ['acne', 'pores'],
-                'is_for_sensitive_skin': False,
-                'product_type': 'cleanser',
-                'step_order': 1,
-                'variant': ('120 ml', 'NEA-CLE-GEL-120'),
-            },
-            {
-                'slug': 'nea-barrier-repair-moisturizer',
-                'name': 'Nea Barrier Repair Moisturizer',
-                'description': (
-                    'A comforting moisturizer for dry, sensitive, or stressed skin. '
-                    'The cushiony texture supports the moisture barrier and leaves skin soft without heaviness.'
-                ),
-                'price': Decimal('32.00'),
-                'stock': 31,
-                'image': 'products/nea-radiance-serum.jpeg',
-                'category': categories['moisturizers'],
-                'suitable_skin_types': ['dry', 'normal', 'combination'],
-                'target_concerns': ['dehydration', 'redness', 'sensitivity'],
-                'is_for_sensitive_skin': True,
-                'product_type': 'moisturizer',
-                'step_order': 3,
-                'variant': ('50 ml', 'NEA-MOI-BAR-50'),
-            },
-            {
-                'slug': 'nea-lightweight-gel-moisturizer',
-                'name': 'Nea Lightweight Gel Moisturizer',
-                'description': (
-                    'A breathable gel moisturizer for oily and combination skin. '
-                    'It gives lightweight hydration, wears well under SPF, and helps skin feel balanced.'
-                ),
-                'price': Decimal('29.00'),
-                'stock': 33,
-                'image': 'products/nea-hydrating-toner.jpeg',
-                'category': categories['moisturizers'],
-                'suitable_skin_types': ['oily', 'combination', 'normal'],
-                'target_concerns': ['acne', 'pores', 'dehydration'],
-                'is_for_sensitive_skin': True,
-                'product_type': 'moisturizer',
-                'step_order': 3,
-                'variant': ('50 ml', 'NEA-MOI-GEL-50'),
-            },
-            {
-                'slug': 'nea-daily-mineral-spf',
-                'name': 'Nea Daily Mineral SPF 50',
-                'description': (
-                    'A daily mineral sunscreen with a soft, skin-comfort finish. '
-                    'It protects morning routines and pairs well with serums and moisturizers.'
-                ),
-                'price': Decimal('30.00'),
-                'stock': 45,
-                'image': 'products/nea-radiance-serum.jpeg',
-                'category': categories['sunscreens'],
-                'suitable_skin_types': ['normal', 'dry', 'combination', 'oily'],
-                'target_concerns': ['dark_spots', 'redness', 'dullness'],
-                'is_for_sensitive_skin': True,
-                'product_type': 'sunscreen',
-                'step_order': 4,
-                'variant': ('50 ml', 'NEA-SPF-MIN-50'),
-            },
-            {
-                'slug': 'nea-blemish-calm-treatment',
-                'name': 'Nea Blemish Calm Treatment',
-                'description': (
-                    'A targeted night treatment for blemish-prone skin. '
-                    'Best for low to medium sensitivity routines that need extra support for acne and visible pores.'
-                ),
-                'price': Decimal('28.00'),
-                'stock': 26,
-                'image': 'products/nea-radiance-serum.jpeg',
-                'category': categories['serums'],
-                'suitable_skin_types': ['oily', 'combination'],
-                'target_concerns': ['acne', 'pores'],
-                'is_for_sensitive_skin': False,
-                'product_type': 'treatment',
-                'step_order': 5,
-                'variant': ('20 ml', 'NEA-TRT-BLE-20'),
-            },
+        )
+        customer.set_password("DemoPass123!")
+        customer.save()
+        return customer
+
+    def _create_address(self, **kwargs):
+        user = kwargs.pop("user")
+        address, _ = Address.objects.update_or_create(
+            user=user,
+            full_name=kwargs["full_name"],
+            address_line1=kwargs["address_line1"],
+            defaults=kwargs,
+        )
+        return address
+
+    def _create_discount_codes(self):
+        DiscountCode.objects.update_or_create(
+            code="SAVE10",
+            defaults={"percentage": Decimal("10.00"), "is_active": True},
+        )
+        DiscountCode.objects.update_or_create(
+            code="GLOW15",
+            defaults={"percentage": Decimal("15.00"), "is_active": True},
+        )
+
+    def _create_reviews(self, customer):
+        review_items = [
+            (
+                "nea-radiance-serum",
+                5,
+                "Beautiful lightweight texture and it gives the skin a healthy glow without feeling sticky.",
+            ),
+            (
+                "nea-gentle-cleanser",
+                5,
+                "Very comfortable daily cleanser. It leaves my skin clean but still soft.",
+            ),
+            (
+                "nea-daily-shield-sunscreen",
+                4,
+                "Easy to wear every morning and layers nicely over moisturizer.",
+            ),
         ]
+        for slug, rating, comment in review_items:
+            product = Product.objects.get(slug=slug)
+            Review.objects.update_or_create(
+                user=customer,
+                product=product,
+                defaults={"rating": rating, "comment": comment},
+            )
 
-        removed_demo_slugs = [
-            'nea-dew-balance-essence',
-            'nea-glow-renewal-drops',
-            'nea-calm-hydration-milk',
-            'nea-even-tone-night-serum',
+    def _create_quiz_results(self, customer):
+        scenarios = [
+            ("dry", "dehydration", "high", "moderate"),
+            ("normal", "dark_spots", "medium", "simple"),
         ]
-        Product.objects.filter(slug__in=removed_demo_slugs).delete()
-
-        created_products = []
-        for item in products:
-            variant_size, variant_sku = item.pop('variant')
-            product, _ = Product.objects.update_or_create(slug=item['slug'], defaults=item)
-            ProductVariant.objects.update_or_create(
-                sku=variant_sku,
+        for skin_type, main_concern, sensitivity, routine_preference in scenarios:
+            recommendations, routine_steps, explanation = build_recommendations(
+                skin_type,
+                main_concern,
+                sensitivity,
+                routine_preference,
+            )
+            result, _ = QuizResult.objects.update_or_create(
+                user=customer,
+                skin_type=skin_type,
+                main_concern=main_concern,
+                sensitivity=sensitivity,
+                routine_preference=routine_preference,
                 defaults={
-                    'product': product,
-                    'size': variant_size,
-                    'price': product.price,
-                    'stock': product.stock,
-                    'is_active': True,
+                    "recommended_products_snapshot": [
+                        {
+                            "id": product.id,
+                            "name": product.name,
+                            "slug": product.slug,
+                            "price": str(product.price),
+                        }
+                        for product in recommendations
+                    ],
+                    "routine_steps": routine_steps,
+                    "explanation": explanation,
                 },
             )
-            created_products.append(product)
+            result.recommended_products.set(recommendations)
 
-        User = get_user_model()
-        customer, _ = User.objects.update_or_create(
-            username='demo_customer',
-            defaults={
-                'email': 'demo@example.com',
-                'first_name': 'Demo',
-                'last_name': 'Customer',
+    def _create_contact_messages(self):
+        messages = [
+            {
+                "name": "Rana K.",
+                "email": "rana@example.com",
+                "subject": "Sensitive skin routine",
+                "message": "Can you recommend a gentle routine for dry and sensitive skin?",
+                "is_resolved": False,
             },
-        )
-        customer.set_password('DemoPass123!')
-        customer.save()
+            {
+                "name": "Maya H.",
+                "email": "maya@example.com",
+                "subject": "Shipping to Saida",
+                "message": "I want to confirm the delivery timing for orders going to Saida.",
+                "is_resolved": True,
+            },
+        ]
+        for payload in messages:
+            ContactMessage.objects.update_or_create(
+                email=payload["email"],
+                subject=payload["subject"],
+                defaults=payload,
+            )
 
-        Address.objects.update_or_create(
+    def _create_demo_orders(self, customer, address):
+        order_specs = [
+            {
+                "marker": "demo-pending-order",
+                "status": Order.STATUS_PENDING,
+                "payment_status": Order.PAYMENT_PENDING,
+                "discount_code": "SAVE10",
+                "discount_percentage": Decimal("10.00"),
+                "discount_amount": Decimal("5.30"),
+                "delivery_fee": Decimal("4.00"),
+                "total_price": Decimal("51.70"),
+                "items": [
+                    ("nea-radiance-serum", 1, Decimal("34.00")),
+                    ("nea-gentle-cleanser", 1, Decimal("20.00")),
+                ],
+            },
+            {
+                "marker": "demo-delivered-order",
+                "status": Order.STATUS_DELIVERED,
+                "payment_status": Order.PAYMENT_PAID,
+                "discount_code": "",
+                "discount_percentage": Decimal("0.00"),
+                "discount_amount": Decimal("0.00"),
+                "delivery_fee": Decimal("4.00"),
+                "total_price": Decimal("55.00"),
+                "items": [
+                    ("nea-deep-moisture-cream", 1, Decimal("33.00")),
+                    ("nea-daily-shield-sunscreen", 1, Decimal("29.00")),
+                ],
+            },
+        ]
+
+        for spec in order_specs:
+            order, _ = Order.objects.update_or_create(
+                user=customer,
+                address=address,
+                status=spec["status"],
+                total_price=spec["total_price"],
+                defaults={
+                    "payment_method": Order.METHOD_CASH_ON_DELIVERY,
+                    "payment_status": spec["payment_status"],
+                    "delivery_fee": spec["delivery_fee"],
+                    "discount_code": spec["discount_code"],
+                    "discount_percentage": spec["discount_percentage"],
+                    "discount_amount": spec["discount_amount"],
+                },
+            )
+            order.items.all().delete()
+            order.payment_records.all().delete()
+
+            for slug, quantity, price in spec["items"]:
+                product = Product.objects.get(slug=slug)
+                OrderItem.objects.create(
+                    order=order,
+                    product=product,
+                    product_name=product.name,
+                    quantity=quantity,
+                    price_at_purchase=price,
+                )
+
+            PaymentRecord.objects.create(
+                order=order,
+                provider="manual_cash_on_delivery",
+                transaction_id=spec["marker"],
+                amount=spec["total_price"],
+                status=spec["payment_status"],
+                raw_response={"seeded": True},
+            )
+
+    def _create_demo_cart(self, customer):
+        cart, _ = Cart.objects.update_or_create(
             user=customer,
-            full_name='Demo Customer',
-            defaults={
-                'phone': '+96170000000',
-                'address_line1': 'Demo Street 12',
-                'address_line2': 'Apartment 4',
-                'city': 'Beirut',
-                'state': '',
-                'postal_code': '0000',
-                'country': 'Lebanon',
-                'is_default': True,
-            },
+            is_active=True,
+            defaults={},
         )
+        cart.items.all().delete()
 
-        Review.objects.update_or_create(
-            user=customer,
-            product=created_products[0],
-            defaults={
-                'rating': 5,
-                'comment': 'Soft texture, pretty glow, and easy to layer under moisturizer.',
-            },
-        )
-        Review.objects.update_or_create(
-            user=customer,
-            product=created_products[1],
-            defaults={
-                'rating': 5,
-                'comment': 'Feels refreshing and calm after cleansing.',
-            },
-        )
-
-        self.stdout.write(self.style.SUCCESS('Seeded demo skincare shop data.'))
-        self.stdout.write('Demo login: demo_customer / DemoPass123!')
+        cart_items = [
+            ("nea-hydrating-toner", 1),
+            ("nea-hydrogel-eye-patches", 1),
+        ]
+        for slug, quantity in cart_items:
+            product = Product.objects.get(slug=slug)
+            CartItem.objects.create(
+                cart=cart,
+                product=product,
+                quantity=quantity,
+                unit_price=product.price,
+            )

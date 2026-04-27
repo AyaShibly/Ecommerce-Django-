@@ -135,20 +135,37 @@ DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ```
 
-## Database and Product Catalog
+## Database and Seed Data
 
 The local SQLite database file is ignored in Git, so after cloning the project you should run migrations.
 
-To import the current Nea catalog into the database after cloning:
+To load demo data after cloning:
 
 ```powershell
 cd backend
 .\venv\Scripts\activate
 python manage.py migrate
-python manage.py import_nea_catalog
+python manage.py seed_demo
 ```
 
-This command creates the live Nea products with their images and quiz metadata.
+This command seeds:
+- the current Nea product catalog
+- demo admin, staff, and customer accounts
+- demo addresses
+- reviews
+- quiz results
+- contact messages
+- discount codes
+- sample cart data
+- sample orders
+
+Demo accounts:
+
+```text
+Admin: demo_admin / AdminPass123!
+Staff: support_staff / StaffPass123!
+Customer: demo_customer / DemoPass123!
+```
 
 ## Admin Access
 

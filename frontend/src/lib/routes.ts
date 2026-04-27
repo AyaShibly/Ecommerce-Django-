@@ -1,0 +1,17 @@
+export const routes = {
+  home: "/",
+  shop: "/shop",
+  cart: "/cart",
+  checkout: "/checkout",
+  login: "/login",
+  register: "/register",
+  profile: "/profile",
+  admin: "/admin",
+  addresses: "/addresses",
+  orders: "/orders",
+  quiz: "/quiz",
+  quizResults: "/quiz-results",
+  contact: "/contact",
+  product: (slug: string) => `/product/${slug}`,
+  order: (id: number | string) => `/orders/${id}`,
+};
