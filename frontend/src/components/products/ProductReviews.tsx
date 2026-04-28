@@ -145,10 +145,10 @@ export function ProductReviews({ productId, productSlug, reviews: initialReviews
                       key={value}
                       type="button"
                       onClick={() => setRating(value)}
-                      className={`flex h-12 min-w-12 items-center justify-center border px-3 text-sm font-semibold transition ${
+                      className={`app-btn flex h-12 min-w-12 items-center justify-center border px-3 text-sm font-semibold ${
                         rating === value
-                          ? "border-[#6f7f68] bg-[#6f7f68] text-white shadow-sm"
-                          : "border-[#dfe5d8] bg-white text-[#596754] hover:border-[#9fb492] hover:bg-[#eef2e8]"
+                          ? "border-[#46583f] bg-[#46583f] text-white shadow-sm"
+                          : "border-[#dfe5d8] bg-white text-[#596754] hover:border-[#9fb492] hover:bg-[#eef2e8] active:border-[#46583f] active:bg-[#46583f] active:text-white"
                       }`}
                     >
                       {value}

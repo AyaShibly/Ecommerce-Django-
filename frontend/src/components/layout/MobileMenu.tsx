@@ -68,7 +68,7 @@ export function MobileMenu({ open, authed, isStaff = false, onClose, onLogout }:
                 onLogout();
                 onClose();
               }}
-              className="rounded-2xl px-4 py-3 text-left text-sm font-medium uppercase tracking-[0.18em] transition hover:bg-[#eef2e8] hover:text-[#53624f]"
+              className="app-btn app-btn-ghost rounded-2xl border border-transparent px-4 py-3 text-left text-sm font-medium uppercase tracking-[0.18em]"
             >
               Logout
             </button>

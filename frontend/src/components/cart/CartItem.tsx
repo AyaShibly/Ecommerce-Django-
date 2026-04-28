@@ -35,7 +35,7 @@ export function CartItem({ item, onUpdate, onRemove }: CartItemProps) {
               <button
                 type="button"
                 aria-label="Decrease quantity"
-                className="flex h-full w-10 items-center justify-center border-r border-[#dfe5d8] text-base text-[#596754] transition hover:bg-[#eef2e8] disabled:cursor-not-allowed disabled:opacity-40"
+                className="app-icon-btn flex h-full w-10 items-center justify-center border-r border-[#dfe5d8] text-base text-[#596754] disabled:cursor-not-allowed disabled:opacity-40"
                 onClick={() => onUpdate(item.id, item.quantity - 1)}
                 disabled={item.quantity <= 1}
               >
@@ -47,7 +47,7 @@ export function CartItem({ item, onUpdate, onRemove }: CartItemProps) {
               <button
                 type="button"
                 aria-label="Increase quantity"
-                className="flex h-full w-10 items-center justify-center border-l border-[#dfe5d8] text-base text-[#596754] transition hover:bg-[#eef2e8]"
+                className="app-icon-btn flex h-full w-10 items-center justify-center border-l border-[#dfe5d8] text-base text-[#596754]"
                 onClick={() => onUpdate(item.id, item.quantity + 1)}
               >
                 +
@@ -61,7 +61,7 @@ export function CartItem({ item, onUpdate, onRemove }: CartItemProps) {
         </div>
         <button
           type="button"
-          className="justify-self-start border-b border-[#c9d4c2] pb-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#687263] transition hover:border-[#6f7f68] hover:text-[#53624f] lg:justify-self-end"
+          className="app-btn app-btn-ghost justify-self-start border border-transparent px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] lg:justify-self-end"
           onClick={() => onRemove(item.id)}
         >
           Remove item

@@ -67,7 +67,7 @@ export function Header() {
                 </Link>
               ) : null}
               <button
-                className="text-[13px] font-medium uppercase tracking-[0.18em] text-[#6b6257] transition hover:text-[#53624f]"
+                className="app-btn app-btn-ghost border border-transparent px-3 py-2 text-[13px] font-medium uppercase tracking-[0.18em]"
                 onClick={logout}
               >
                 Logout
@@ -88,7 +88,7 @@ export function Header() {
             href={routes.cart}
             prefetch
             aria-label="Cart"
-            className="flex h-10 w-10 items-center justify-center text-[#6f7f68] transition hover:text-[#53624f]"
+            className="app-icon-btn flex h-10 w-10 items-center justify-center text-[#6f7f68]"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 9h10l-.7 10H7.7L7 9Z" />
@@ -101,7 +101,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((current) => !current)}
-            className="flex h-10 w-10 items-center justify-center text-[#6f7f68] transition hover:text-[#53624f]"
+            className="app-icon-btn flex h-10 w-10 items-center justify-center text-[#6f7f68]"
           >
             {menuOpen ? (
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">

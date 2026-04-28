@@ -90,6 +90,139 @@ select {
   box-shadow: 0 0 0 3px var(--ring);
 }
 
+.app-btn {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+  will-change: transform;
+}
+
+.app-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.app-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 3px 10px rgba(61, 71, 57, 0.12);
+}
+
+.app-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+.app-btn:focus-visible,
+.app-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.app-btn-primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(111, 127, 104, 0.18);
+}
+
+.app-btn-primary:hover:not(:disabled) {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  box-shadow: 0 12px 24px rgba(83, 98, 79, 0.2);
+}
+
+.app-btn-primary:active:not(:disabled) {
+  border-color: #46583f;
+  background: #46583f;
+}
+
+.app-btn-secondary {
+  border-color: var(--brand);
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+.app-btn-secondary:hover:not(:disabled) {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  color: #ffffff;
+  box-shadow: 0 10px 20px rgba(83, 98, 79, 0.16);
+}
+
+.app-btn-secondary:active:not(:disabled) {
+  border-color: #46583f;
+  background: #46583f;
+  color: #ffffff;
+}
+
+.app-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.app-btn-ghost:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--brand-dark);
+}
+
+.app-btn-ghost:active:not(:disabled) {
+  background: var(--ring);
+  color: var(--foreground);
+}
+
+.app-btn-danger {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.16);
+}
+
+.app-btn-danger:hover:not(:disabled) {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  box-shadow: 0 12px 24px rgba(185, 28, 28, 0.2);
+}
+
+.app-btn-danger:active:not(:disabled) {
+  border-color: #991b1b;
+  background: #991b1b;
+}
+
+.app-icon-btn {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+  will-change: transform;
+}
+
+.app-icon-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--brand-dark);
+  transform: translateY(-1px);
+}
+
+.app-icon-btn:active:not(:disabled) {
+  background: var(--ring);
+  color: var(--foreground);
+  transform: translateY(0) scale(0.96);
+  box-shadow: inset 0 1px 3px rgba(61, 71, 57, 0.12);
+}
+
+.app-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+}
+
 @keyframes page-in {
   from {
     opacity: 0;

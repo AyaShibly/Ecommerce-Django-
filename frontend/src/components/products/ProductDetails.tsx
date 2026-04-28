@@ -77,7 +77,7 @@ export function ProductDetails({ product }: { product: ProductDetail }) {
                 <button
                   type="button"
                   aria-label="Decrease quantity"
-                  className="flex h-full w-11 items-center justify-center border-r border-[#dfe5d8] text-lg text-[#596754] transition hover:bg-[#eef2e8] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="app-icon-btn flex h-full w-11 items-center justify-center border-r border-[#dfe5d8] text-lg text-[#596754] disabled:cursor-not-allowed disabled:opacity-40"
                   onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                   disabled={quantity <= 1}
                 >
@@ -89,7 +89,7 @@ export function ProductDetails({ product }: { product: ProductDetail }) {
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  className="flex h-full w-11 items-center justify-center border-l border-[#dfe5d8] text-lg text-[#596754] transition hover:bg-[#eef2e8] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="app-icon-btn flex h-full w-11 items-center justify-center border-l border-[#dfe5d8] text-lg text-[#596754] disabled:cursor-not-allowed disabled:opacity-40"
                   onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))}
                   disabled={quantity >= product.stock}
                 >

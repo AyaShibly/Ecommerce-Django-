@@ -72,7 +72,7 @@ export function OrderSummary({
         <button
           type="button"
           onClick={onApplyDiscount}
-          className="h-14 border border-[#dfe5d8] bg-white px-5 text-sm font-semibold text-[#687263] transition hover:border-[#6f7f68] hover:bg-[#6f7f68] hover:text-white"
+          className="app-btn app-btn-secondary h-14 px-5 text-sm font-semibold"
         >
           {applyingDiscount ? "Applying..." : "Apply"}
         </button>

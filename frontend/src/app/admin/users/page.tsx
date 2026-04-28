@@ -114,12 +114,14 @@ export default function AdminUsersPage() {
                       <button
                         key={option.value}
                         type="button"
-                        disabled={isSaving || accessLevel === option.value}
-                        onClick={() => updateAccess(user, option.value)}
-                        className={`border px-3 py-2 text-xs uppercase tracking-[0.14em] transition ${
+                        disabled={isSaving}
+                        onClick={() => {
+                          if (accessLevel !== option.value) updateAccess(user, option.value);
+                        }}
+                        className={`app-btn border px-3 py-2 text-xs uppercase tracking-[0.14em] ${
                           accessLevel === option.value
-                            ? "border-[#6f7f68] bg-[#eef2e8] text-[#2d352b]"
-                            : "border-[#dfe5d8] bg-white text-[#596754] hover:border-[#9fb492] hover:text-[#2d352b] disabled:cursor-not-allowed disabled:opacity-50"
+                            ? "border-[#46583f] bg-[#46583f] text-white shadow-sm"
+                            : "border-[#dfe5d8] bg-white text-[#596754] hover:border-[#6f7f68] hover:bg-[#eef2e8] hover:text-[#2d352b] active:border-[#46583f] active:bg-[#46583f] active:text-white disabled:cursor-not-allowed disabled:opacity-50"
                         }`}
                       >
                         {isSaving && accessLevel !== option.value ? "Saving..." : option.label}

@@ -80,22 +80,22 @@ export function QuizForm({ onResult, content }: { onResult: (result: QuizResult)
                   key={step.key}
                   type="button"
                   onClick={() => setStepIndex(index)}
-                  className={`flex items-center gap-3 border p-3 text-left transition duration-200 ${
+                  className={`app-btn flex items-center gap-3 border p-3 text-left ${
                     active
-                      ? "border-[#6f7f68] bg-[#fbfbf7] shadow-sm"
+                      ? "border-[#46583f] bg-[#46583f] text-white shadow-sm"
                       : "border-transparent bg-[#f5f7f2]/70 hover:border-[#b7c8ac] hover:bg-[#fbfbf7]"
                   }`}
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center text-xs font-semibold ${
-                      active || done ? "bg-[#6f7f68] text-white" : "border border-[#dfe5d8] bg-[#fbfbf7] text-[#8a9383]"
+                      active ? "bg-white text-[#46583f]" : done ? "bg-[#6f7f68] text-white" : "border border-[#dfe5d8] bg-[#fbfbf7] text-[#8a9383]"
                     }`}
                   >
                     {index + 1}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-[#2d352b]">{stepLabels[step.key]}</span>
-                    <span className="block truncate text-xs text-[#687263]">
+                    <span className={`block text-sm font-semibold ${active ? "text-white" : "text-[#2d352b]"}`}>{stepLabels[step.key]}</span>
+                    <span className={`block truncate text-xs ${active ? "text-white/80" : "text-[#687263]"}`}>
                       {formatAnswer(answers[step.key])}
                     </span>
                   </span>
@@ -138,23 +138,23 @@ export function QuizForm({ onResult, content }: { onResult: (result: QuizResult)
                       [currentStep.key]: option.value,
                     }))
                   }
-                  className={`group relative min-h-32 border p-5 text-left transition-all duration-200 hover:-translate-y-1 active:scale-[0.99] ${
+                  className={`app-btn group relative min-h-32 border p-5 text-left ${
                     selected
-                      ? "border-[#6f7f68] bg-[#eef2e8] shadow-md shadow-[#6f7f68]/10"
+                      ? "border-[#46583f] bg-[#46583f] text-white shadow-md shadow-[#6f7f68]/20"
                       : "border-[#dfe5d8] bg-white/80 hover:border-[#9fb492] hover:bg-[#f5f7f2] hover:shadow-sm"
                   }`}
                 >
                   <span
                     className={`mb-4 inline-flex h-10 min-w-10 items-center justify-center px-3 text-xs font-semibold transition ${
-                      selected ? "bg-[#6f7f68] text-white" : "bg-[#eef2e8] text-[#53624f] group-hover:bg-[#dfe7d9]"
+                      selected ? "bg-white text-[#46583f]" : "bg-[#eef2e8] text-[#53624f] group-hover:bg-[#dfe7d9]"
                     }`}
                   >
                     {option.icon}
                   </span>
-                  <span className="block pr-16 text-lg font-semibold text-[#2d352b]">{option.label}</span>
-                  <span className="mt-2 block text-sm leading-6 text-[#687263]">{option.helper}</span>
+                  <span className={`block pr-16 text-lg font-semibold ${selected ? "text-white" : "text-[#2d352b]"}`}>{option.label}</span>
+                  <span className={`mt-2 block text-sm leading-6 ${selected ? "text-white/80" : "text-[#687263]"}`}>{option.helper}</span>
                   {selected ? (
-                    <span className="absolute right-4 top-4 border border-[#cbd8c2] bg-[#fbfbf7] px-3 py-1 text-xs font-semibold text-[#596754] shadow-sm">
+                    <span className="absolute right-4 top-4 border border-white/30 bg-white px-3 py-1 text-xs font-semibold text-[#46583f] shadow-sm">
                       Selected
                     </span>
                   ) : null}
